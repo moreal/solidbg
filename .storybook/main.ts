@@ -1,7 +1,7 @@
-import type { StorybookConfig } from "@storybook/react-vite";
+import type { StorybookConfig } from "storybook-solidjs-vite";
 
 export default {
-  framework: "@storybook/react-vite",
+  framework: "storybook-solidjs-vite",
   stories: ["../src/**/*.stories.tsx"],
   core: { disableTelemetry: true },
 } satisfies StorybookConfig;

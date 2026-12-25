@@ -1,4 +1,4 @@
-import { useContext, useState, useRef, useEffect } from "react";
+import { createSignal, Show, useContext } from "solid-js";
 import { BackgroundContext } from "../contexts/background";
 import { PickerModal } from "./PickerModal";
 import { hexToHSL, hslToHex } from "../utils/colorUtils";
@@ -6,75 +6,64 @@ import { useClickOutside } from "../hooks/useClickOutside";
 
 export function Picker() {
   const { background, setBackground } = useContext(BackgroundContext);
-  const [isOpen, setIsOpen] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
-  const [hsl, setHsl] = useState(hexToHSL(background));
-  const pickerRef = useRef<HTMLDivElement>(null);
+  const [isOpen, setIsOpen] = createSignal(false);
+  const [isHovered, setIsHovered] = createSignal(false);
+  // Follows the background, but can hold a hue or saturation that the
+  // background cannot express (e.g. the hue of a gray).
+  const [hsl, setHsl] = createSignal(() => hexToHSL(background()));
+  let pickerRef: HTMLDivElement | undefined;
 
-  useEffect(() => {
-    setHsl(hexToHSL(background));
-  }, [background]);
-
-  const handleCloseModal = () => setIsOpen(false);
-
-  useClickOutside(pickerRef, handleCloseModal, isOpen);
-
-  const handleToggleModal = () => setIsOpen(!isOpen);
+  useClickOutside(
+    () => pickerRef,
+    () => setIsOpen(false),
+    isOpen,
+  );
 
   const handleColorChange = (
-    newHue: number,
-    newSaturation: number,
-    newLightness: number,
+    hue: number,
+    saturation: number,
+    lightness: number,
   ) => {
-    const newHsl = {
-      hue: newHue,
-      saturation: newSaturation,
-      lightness: newLightness,
-    };
-    setHsl(newHsl);
-    setBackground(hslToHex(newHue, newSaturation, newLightness));
+    setHsl({ hue, saturation, lightness });
+    setBackground(hslToHex(hue, saturation, lightness));
   };
 
-  const handlePresetSelect = (color: string) => {
-    setBackground(color);
-  };
-
-  const buttonSize = isHovered || isOpen ? 55 : 50;
+  const buttonSize = () => (isHovered() || isOpen() ? "55px" : "50px");
 
   return (
     <div
       ref={pickerRef}
       style={{
         position: "absolute",
-        bottom: 10,
-        right: 10,
+        bottom: "10px",
+        right: "10px",
       }}
     >
       <button
-        onClick={handleToggleModal}
+        onClick={() => setIsOpen((open) => !open)}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         style={{
-          width: buttonSize,
-          height: buttonSize,
-          backgroundColor: background,
+          width: buttonSize(),
+          height: buttonSize(),
+          "background-color": background(),
           border: "3px solid white",
-          borderRadius: 8,
+          "border-radius": "8px",
           cursor: "pointer",
-          boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
+          "box-shadow": "0 2px 8px rgba(0,0,0,0.2)",
           transition: "width 200ms ease, height 200ms ease",
         }}
         aria-label="Open color picker"
       />
 
-      {isOpen && (
+      <Show when={isOpen()}>
         <PickerModal
-          hsl={hsl}
-          currentColor={background}
+          hsl={hsl()}
+          currentColor={background()}
           onColorChange={handleColorChange}
-          onPresetSelect={handlePresetSelect}
+          onPresetSelect={setBackground}
         />
-      )}
+      </Show>
     </div>
   );
 }

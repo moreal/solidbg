@@ -1,3 +1,4 @@
+import { For } from "solid-js";
 import type { HSL } from "../utils/colorUtils";
 
 interface ColorSliderProps {
@@ -10,44 +11,47 @@ interface ColorSliderProps {
   background: string;
 }
 
-function ColorSlider({
-  id,
-  label,
-  min,
-  max,
-  value,
-  onChange,
-  background,
-}: ColorSliderProps) {
+function ColorSlider(props: ColorSliderProps) {
+  const handleInput = (
+    event: InputEvent & { currentTarget: HTMLInputElement },
+  ) => {
+    const input = event.currentTarget;
+    const value = parseInt(input.value);
+    // Put the current value back, so that the slider only moves when
+    // `props.value` does. The color may not be able to express the new value.
+    input.value = String(props.value);
+    props.onChange(value);
+  };
+
   return (
-    <div style={{ marginBottom: 15 }}>
+    <div style={{ "margin-bottom": "15px" }}>
       <label
-        htmlFor={id}
+        for={props.id}
         style={{
           display: "block",
-          fontSize: 12,
-          marginBottom: 5,
+          "font-size": "12px",
+          "margin-bottom": "5px",
           color: "#333",
-          fontFamily: "monospace",
+          "font-family": "monospace",
         }}
       >
-        {label}
+        {props.label}
       </label>
       <input
-        id={id}
+        id={props.id}
         type="range"
-        min={min}
-        max={max}
-        value={value}
-        onChange={(e) => onChange(parseInt(e.target.value))}
+        min={props.min}
+        max={props.max}
+        value={props.value}
+        onInput={handleInput}
         style={{
           width: "100%",
-          height: 20,
-          borderRadius: 10,
-          background,
+          height: "20px",
+          "border-radius": "10px",
+          background: props.background,
           outline: "none",
           appearance: "none",
-          WebkitAppearance: "none",
+          "-webkit-appearance": "none",
         }}
       />
     </div>
@@ -65,37 +69,31 @@ interface PresetColorButtonProps {
   onClick: () => void;
 }
 
-function PresetColorButton({
-  preset,
-  isSelected,
-  onClick,
-}: PresetColorButtonProps) {
-  const { color, name } = preset;
-  const isLightColor = ["#FFFFFF", "#F5F5F5", "#ECECEC", "#F4F1EC"].includes(
-    color,
-  );
+function PresetColorButton(props: PresetColorButtonProps) {
+  const isLightColor = () =>
+    ["#FFFFFF", "#F5F5F5", "#ECECEC", "#F4F1EC"].includes(props.preset.color);
 
   return (
     <button
-      onClick={onClick}
+      onClick={() => props.onClick()}
       style={{
         width: "100%",
         padding: "8px 12px",
-        backgroundColor: color,
-        border: isSelected ? "3px solid #2196F3" : "2px solid #e0e0e0",
-        borderRadius: 6,
+        "background-color": props.preset.color,
+        border: props.isSelected ? "3px solid #2196F3" : "2px solid #e0e0e0",
+        "border-radius": "6px",
         cursor: "pointer",
         display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        fontFamily: "monospace",
-        fontSize: 12,
-        color: isLightColor ? "#333" : "#fff",
+        "justify-content": "space-between",
+        "align-items": "center",
+        "font-family": "monospace",
+        "font-size": "12px",
+        color: isLightColor() ? "#333" : "#fff",
       }}
-      aria-label={`Select ${name} color`}
+      aria-label={`Select ${props.preset.name} color`}
     >
-      <span>{name}</span>
-      <span>{color}</span>
+      <span>{props.preset.name}</span>
+      <span>{props.preset.color}</span>
     </button>
   );
 }
@@ -116,32 +114,31 @@ const PRESET_COLORS: PresetColor[] = [
   { color: "#F4F1EC", name: "Linen" },
 ];
 
-export function PickerModal({
-  hsl,
-  currentColor,
-  onColorChange,
-  onPresetSelect,
-}: PickerModalProps) {
-  const { hue, saturation, lightness } = hsl;
-
+export function PickerModal(props: PickerModalProps) {
   const hueBackground =
     "linear-gradient(to right, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%)";
 
-  const saturationBackground = `linear-gradient(to right, hsl(${hue}, 0%, ${lightness}%), hsl(${hue}, 100%, ${lightness}%))`;
+  const saturationBackground = () => {
+    const { hue, lightness } = props.hsl;
+    return `linear-gradient(to right, hsl(${hue}, 0%, ${lightness}%), hsl(${hue}, 100%, ${lightness}%))`;
+  };
 
-  const lightnessBackground = `linear-gradient(to right, hsl(${hue}, ${saturation}%, 0%), hsl(${hue}, ${saturation}%, 50%), hsl(${hue}, ${saturation}%, 100%))`;
+  const lightnessBackground = () => {
+    const { hue, saturation } = props.hsl;
+    return `linear-gradient(to right, hsl(${hue}, ${saturation}%, 0%), hsl(${hue}, ${saturation}%, 50%), hsl(${hue}, ${saturation}%, 100%))`;
+  };
 
   return (
     <div
       style={{
         position: "absolute",
-        bottom: 60,
+        bottom: "60px",
         right: 0,
-        backgroundColor: "white",
-        borderRadius: 12,
-        padding: 20,
-        boxShadow: "0 4px 16px rgba(0,0,0,0.2)",
-        width: 280,
+        "background-color": "white",
+        "border-radius": "12px",
+        padding: "20px",
+        "box-shadow": "0 4px 16px rgba(0,0,0,0.2)",
+        width: "280px",
       }}
     >
       <ColorSlider
@@ -149,8 +146,10 @@ export function PickerModal({
         label="Hue"
         min={0}
         max={360}
-        value={hue}
-        onChange={(value) => onColorChange(value, saturation, lightness)}
+        value={props.hsl.hue}
+        onChange={(value) =>
+          props.onColorChange(value, props.hsl.saturation, props.hsl.lightness)
+        }
         background={hueBackground}
       />
 
@@ -159,9 +158,11 @@ export function PickerModal({
         label="Saturation"
         min={0}
         max={100}
-        value={saturation}
-        onChange={(value) => onColorChange(hue, value, lightness)}
-        background={saturationBackground}
+        value={props.hsl.saturation}
+        onChange={(value) =>
+          props.onColorChange(props.hsl.hue, value, props.hsl.lightness)
+        }
+        background={saturationBackground()}
       />
 
       <ColorSlider
@@ -169,20 +170,22 @@ export function PickerModal({
         label="Lightness"
         min={0}
         max={100}
-        value={lightness}
-        onChange={(value) => onColorChange(hue, saturation, value)}
-        background={lightnessBackground}
+        value={props.hsl.lightness}
+        onChange={(value) =>
+          props.onColorChange(props.hsl.hue, props.hsl.saturation, value)
+        }
+        background={lightnessBackground()}
       />
 
       <div>
         <label
           style={{
             display: "block",
-            fontSize: 12,
-            marginBottom: 8,
+            "font-size": "12px",
+            "margin-bottom": "8px",
             color: "#333",
-            fontWeight: "bold",
-            fontFamily: "monospace",
+            "font-weight": "bold",
+            "font-family": "monospace",
           }}
         >
           Preset Colors
@@ -190,20 +193,22 @@ export function PickerModal({
         <div
           style={{
             display: "flex",
-            flexDirection: "column",
-            gap: 8,
+            "flex-direction": "column",
+            gap: "8px",
           }}
         >
-          {PRESET_COLORS.map((preset) => (
-            <PresetColorButton
-              key={preset.color}
-              preset={preset}
-              isSelected={
-                currentColor.toLowerCase() === preset.color.toLowerCase()
-              }
-              onClick={() => onPresetSelect(preset.color)}
-            />
-          ))}
+          <For each={PRESET_COLORS}>
+            {(preset) => (
+              <PresetColorButton
+                preset={preset}
+                isSelected={
+                  props.currentColor.toLowerCase() ===
+                  preset.color.toLowerCase()
+                }
+                onClick={() => props.onPresetSelect(preset.color)}
+              />
+            )}
+          </For>
         </div>
       </div>
 

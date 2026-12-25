@@ -1,14 +1,8 @@
 import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import solid from '@solidjs/vite-plugin'
 
 // https://vite.dev/config/
 export default defineConfig({
   base: '/solidbg/',
-  plugins: [
-    react({
-      babel: {
-        plugins: [['babel-plugin-react-compiler']],
-      },
-    }),
-  ],
+  plugins: [solid()],
 })

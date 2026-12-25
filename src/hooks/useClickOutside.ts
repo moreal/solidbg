@@ -1,22 +1,22 @@
-import { useEffect } from "react";
-import type { RefObject } from "react";
+import { createEffect, type Accessor } from "solid-js";
 
 /**
- * Custom hook that detects clicks outside of a referenced element
- * @param ref - Reference to the element to detect clicks outside of
+ * Detects clicks outside of a referenced element
+ * @param element - Returns the element to detect clicks outside of
  * @param onClickOutside - Callback function to execute when clicking outside
- * @param isActive - Whether the hook should be active
+ * @param isActive - Whether clicks should currently be detected
  */
-export function useClickOutside<T extends HTMLElement>(
-  ref: RefObject<T | null>,
+export function useClickOutside(
+  element: () => HTMLElement | undefined,
   onClickOutside: () => void,
-  isActive: boolean = true,
+  isActive: Accessor<boolean> = () => true,
 ) {
-  useEffect(() => {
-    if (!isActive) return;
+  createEffect(isActive, (active) => {
+    if (!active) return;
 
     const handleClickOutside = (event: MouseEvent) => {
-      if (ref.current && !ref.current.contains(event.target as Node)) {
+      const target = element();
+      if (target && !target.contains(event.target as Node)) {
         onClickOutside();
       }
     };
@@ -26,5 +26,5 @@ export function useClickOutside<T extends HTMLElement>(
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [ref, onClickOutside, isActive]);
+  });
 }

@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import { useContext } from "solid-js";
 import { BackgroundContext, BackgroundProvider } from "./contexts/background";
 import { Picker } from "./components/Picker";
 
@@ -21,10 +21,9 @@ function Background() {
         width: "100vw",
         height: "100vh",
         overflow: "hidden",
-        background: "solid",
-        backgroundColor: background,
+        "background-color": background(),
       }}
-    ></div>
+    />
   );
 }
 
