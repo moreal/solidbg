@@ -1,28 +1,23 @@
 import {
-  useState,
   createContext,
-  type PropsWithChildren,
-  type Dispatch,
-} from "react";
+  createSignal,
+  type Accessor,
+  type ParentProps,
+} from "solid-js";
 
 type BackgroundContextType = {
-  background: string;
-  setBackground: Dispatch<string>;
+  background: Accessor<string>;
+  setBackground: (color: string) => void;
 };
 
-const noopFn = () => {};
+export const BackgroundContext = createContext<BackgroundContextType>();
 
-export const BackgroundContext = createContext<BackgroundContextType>({
-  background: "#fff",
-  setBackground: noopFn,
-});
-
-export function BackgroundProvider({ children }: PropsWithChildren) {
-  const [background, setBackground] = useState("#fff");
+export function BackgroundProvider(props: ParentProps) {
+  const [background, setBackground] = createSignal("#fff");
 
   return (
-    <BackgroundContext.Provider value={{ background, setBackground }}>
-      {children}
-    </BackgroundContext.Provider>
+    <BackgroundContext value={{ background, setBackground }}>
+      {props.children}
+    </BackgroundContext>
   );
 }
